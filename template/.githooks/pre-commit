@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Snapshots the current Claude Code session JSONL(s) for this project
+# into the repo root as SESSION_LOG_<session-id>.jsonl before each commit.
+# The snapshots are gitignored (see .gitignore) — this keeps a local copy
+# of the conversation that produced each commit without pushing it.
+#
+# Snapshot failures never block the commit: any cp error logs a warning
+# to stderr and the hook continues.
+#
+# Slug lookup: Claude Code keys transcripts off the cwd the session was
+# launched from. We check the repo root first, then fall back to the
+# immediate parent dir — that covers the common case where the session
+# was launched from above the repo and the transcripts live under the
+# parent's slug. UUID filenames are globally unique, so no collisions.
+
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+# Claude Code slugifies the project path by replacing /, _, and . with -.
+# Paths with other unusual characters (e.g. colons, spaces) may need the
+# pattern extended for that adopter.
+slugify() {
+  printf '%s' "$1" | sed 's|[/_.]|-|g'
+}
+
+CANDIDATES=("$REPO_ROOT")
+PARENT="$(dirname "$REPO_ROOT")"
+if [ -n "$PARENT" ] && [ "$PARENT" != "$REPO_ROOT" ]; then
+  CANDIDATES+=("$PARENT")
+fi
+
+shopt -s nullglob
+copied=0
+failed=0
+set +e
+for dir in "${CANDIDATES[@]}"; do
+  slug="$(slugify "$dir")"
+  src="$HOME/.claude/projects/$slug"
+  [ -d "$src" ] || continue
+  for f in "$src"/*.jsonl; do
+    [ -f "$f" ] || continue
+    base="$(basename "$f")"
+    if cp -p "$f" "$REPO_ROOT/SESSION_LOG_$base"; then
+      copied=$((copied + 1))
+    else
+      echo "pre-commit: WARN failed to snapshot $base — continuing" >&2
+      failed=$((failed + 1))
+    fi
+  done
+done
+set -e
+
+if [ "$copied" -gt 0 ]; then
+  echo "pre-commit: snapshotted $copied Claude session file(s) to repo root" >&2
+fi
+if [ "$failed" -gt 0 ]; then
+  echo "pre-commit: WARN $failed file(s) failed to snapshot — commit continuing" >&2
+fi
+
+exit 0

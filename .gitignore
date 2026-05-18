@@ -1,0 +1,26 @@
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python (in case the Stop-hook script ever gets unit tests)
+__pycache__/
+*.py[cod]
+
+# claugger dogfooding — if a maintainer runs ./bootstrap.sh . on this repo
+# itself, these are the artifacts that should stay local.
+SESSION_LOG_*.jsonl
+.claude/session-history.md
+.claude/session-*.md
+.claude/session-log-hook.error
+.claude/settings.local.json
