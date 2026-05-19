@@ -1,4 +1,4 @@
-# claugger — Claude Code session logger
+# Claugger — Claude Code session logger
 
 Pin the conversation that produced a commit to that commit, on disk, locally.
 
