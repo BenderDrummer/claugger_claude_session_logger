@@ -177,8 +177,7 @@ Three knobs adopters typically want to touch:
 
 ## Why "claugger"
 
-claude + logger. The repo name is a deliberate mouthful so it doesn't collide
-with anyone's actual product.
+claude + logger. Seems like a big file in th local repo, but it doesn't commit, so its fine. If your claude crashes, session log is an augment to your superpowers plans.
 
 ## License
 
